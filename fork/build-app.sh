@@ -10,6 +10,11 @@ export PATH="/opt/homebrew/opt/rustup/bin:$TOOLS/bun/bin:/opt/homebrew/opt/node@
 export COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 export CSC_NAME="Orca Fork Local Signing"
 
+# The signing key lives in its own keychain (password generated at setup) so
+# unattended builds can sign without the login keychain's password.
+SIGNING="$TOOLS/signing"
+security unlock-keychain -p "$(cat "$SIGNING/keychain.pass")" "$SIGNING/orca-fork.keychain-db"
+
 if ! security find-identity -v -p codesigning | grep -q "\"$CSC_NAME\""; then
   echo "Signing identity '$CSC_NAME' is missing or untrusted. Trust it with:" >&2
   echo "  security add-trusted-cert -r trustRoot -p codeSign -k ~/Library/Keychains/login.keychain-db ~/.orca-fork-build/signing/cert.pem" >&2
@@ -28,5 +33,5 @@ pnpm build:mac
 app="dist/mac-$(uname -m | sed 's/x86_64/x64/')/Orca.app"
 [[ "$(uname -m)" == "x86_64" ]] && app="dist/mac/Orca.app"
 codesign --verify --deep --strict "$app"
-codesign -dv "$app" 2>&1 | grep -q "Authority=$CSC_NAME" || { echo "app is not signed with $CSC_NAME" >&2; exit 1; }
+[[ "$(codesign -dvv "$app" 2>&1)" == *"Authority=$CSC_NAME"* ]] || { echo "app is not signed with $CSC_NAME" >&2; exit 1; }
 echo "built $(defaults read "$PWD/$app/Contents/Info" CFBundleShortVersionString) at $app"

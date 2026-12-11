@@ -37,7 +37,7 @@ fi
 
 mkdir -p "$backups"
 # Keep the official app once, so you can always go back to it.
-if [[ -d "$target" ]] && ! codesign -dv "$target" 2>&1 | grep -q "Authority=Orca Fork Local Signing"; then
+if [[ -d "$target" ]] && [[ "$(codesign -dvv "$target" 2>&1)" != *"Authority=Orca Fork Local Signing"* ]]; then
   old="$(defaults read "$target/Contents/Info" CFBundleShortVersionString)"
   echo "Keeping official Orca $old at $backups/Orca-official-$old.app"
   rm -rf "$backups/Orca-official-$old.app"
