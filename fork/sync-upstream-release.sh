@@ -8,7 +8,7 @@
 set -euo pipefail
 
 REPO="${ORCA_FORK_REPO:-$HOME/orca/workspaces/orca/orca-app}"
-BRANCH="custom"
+BRANCH="${ORCA_FORK_BRANCH:-custom}"
 LOG_DIR="$HOME/Library/Logs/orca-fork-sync"
 mkdir -p "$LOG_DIR"
 exec >>"$LOG_DIR/sync.log" 2>&1
