@@ -58,6 +58,15 @@ echo "moved $BRANCH from $base to $latest"
 # Update the main checkout too, but only when it is on the branch and clean.
 if [[ "$(git branch --show-current)" == "$BRANCH" && -z "$(git status --porcelain)" && "$(git rev-parse HEAD)" == "$old" ]]; then
   git reset --quiet --keep "origin/$BRANCH" && echo "updated local $BRANCH"
+else
+  notify "Moved $BRANCH onto Orca $latest; local checkout not updated (not on $BRANCH or has changes), so no app was built"
+  exit 0
 fi
 
-notify "Moved $BRANCH onto Orca $latest"
+[[ -n "${ORCA_FORK_SKIP_BUILD:-}" ]] && { notify "Moved $BRANCH onto Orca $latest"; exit 0; }
+if "$REPO/fork/build-app.sh"; then
+  notify "Orca fork on $latest is built. Run fork/install-app.sh from Terminal to switch to it."
+else
+  notify "Moved $BRANCH onto Orca $latest, but building the app failed (see $LOG_DIR/sync.log)"
+  exit 1
+fi
