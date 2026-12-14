@@ -127,27 +127,29 @@ function JiraBoard({
       {credentialError || error ? (
         <p className="text-xs text-destructive">{credentialError ?? error}</p>
       ) : null}
-      <KanbanBoard
-        className="min-h-64"
-        columns={columns}
-        getKey={(issue) => `${issue.siteId ?? ''}:${issue.key}`}
-        emptyLabel={t('controlPanel.emptyColumn', 'Nothing here')}
-        renderCard={(issue) => (
-          <KanbanCardButton
-            title={issue.url}
-            onClick={() => void window.api.shell.openUrl(issue.url)}
-          >
-            <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-              <span className="font-mono">{issue.key}</span>
-              {issue.assignee ? (
-                <span className="truncate">· {issue.assignee.displayName}</span>
-              ) : null}
-              <ExternalLink className="ml-auto size-3 shrink-0" aria-hidden />
-            </span>
-            <span className="line-clamp-2 font-medium">{issue.title}</span>
-          </KanbanCardButton>
-        )}
-      />
+      {columns.length > 0 ? (
+        <KanbanBoard
+          className="min-h-64"
+          columns={columns}
+          getKey={(issue) => `${issue.siteId ?? ''}:${issue.key}`}
+          emptyLabel={t('controlPanel.emptyColumn', 'Nothing here')}
+          renderCard={(issue) => (
+            <KanbanCardButton
+              title={issue.url}
+              onClick={() => void window.api.shell.openUrl(issue.url)}
+            >
+              <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                <span className="font-mono">{issue.key}</span>
+                {issue.assignee ? (
+                  <span className="truncate">· {issue.assignee.displayName}</span>
+                ) : null}
+                <ExternalLink className="ml-auto size-3 shrink-0" aria-hidden />
+              </span>
+              <span className="line-clamp-2 font-medium">{issue.title}</span>
+            </KanbanCardButton>
+          )}
+        />
+      ) : null}
       {!loading && columns.length === 0 && !error ? (
         <p className="text-xs text-muted-foreground">
           {t('controlPanel.jira.empty', 'No Jira issues match.')}
