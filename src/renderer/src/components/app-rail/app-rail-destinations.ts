@@ -22,7 +22,8 @@ const DESTINATION_VISIBLE: Record<
   artifacts: shouldShowArtifactsButton,
   skills: shouldShowSkillsButton,
   plugins: shouldShowPluginsRailPage,
-  mobile: shouldShowMobileButton
+  mobile: shouldShowMobileButton,
+  fork: (settings) => settings?.showForkButton !== false
 }
 
 // The settings Settings' "Show … button" switches write, so Customize persists through the same path.
@@ -34,13 +35,15 @@ const DESTINATION_SETTING: Record<
   | 'showSkillsButton'
   | 'showPluginsButton'
   | 'showMobileButton'
+  | 'showForkButton'
 > = {
   tasks: 'showTasksButton',
   automations: 'showAutomationsButton',
   artifacts: 'showArtifactsButton',
   skills: 'showSkillsButton',
   plugins: 'showPluginsButton',
-  mobile: 'showMobileButton'
+  mobile: 'showMobileButton',
+  fork: 'showForkButton'
 }
 
 /** Show or hide a rail page. Like Settings' switch, hiding the current page leaves it open; only the button goes. */
@@ -54,7 +57,8 @@ const DESTINATION_OPEN: Record<AppRailDestinationId, (state: AppState) => void> 
   artifacts: (state) => state.openArtifactsPage(),
   skills: (state) => state.openSkillsPage(),
   plugins: (state) => state.openPluginsPage(),
-  mobile: (state) => state.openMobilePage()
+  mobile: (state) => state.openMobilePage(),
+  fork: (state) => state.openForkPage()
 }
 
 function isRailDestinationId(value: string): value is AppRailDestinationId {

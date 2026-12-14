@@ -86,6 +86,7 @@ const SidebarNav = React.memo(function SidebarNav() {
   const artifactsActive = activeView === 'artifacts'
   const skillsActive = activeView === 'skills'
   const forkActive = activeView === 'fork'
+  const showForkButton = useAppStore((s) => s.settings?.showForkButton !== false)
   // The badge's paired-device lookup runs only while the list shows the Mobile row.
   const mobileOnboardingBadge = useMobileSidebarOnboardingBadge(showMobileButton && !appRailVisible)
   const hideAutomationsButton = React.useCallback(() => {
@@ -145,7 +146,7 @@ const SidebarNav = React.memo(function SidebarNav() {
           <LazySidebarTaskNavButton />
         </React.Suspense>
       )}
-      {appRailVisible ? null : (
+      {showForkButton && !appRailVisible ? (
         <button
           type="button"
           onClick={openForkPage}
@@ -163,7 +164,7 @@ const SidebarNav = React.memo(function SidebarNav() {
           />
           <span className="flex-1">{t('auto.components.sidebar.SidebarNav.fork', 'Fork')}</span>
         </button>
-      )}
+      ) : null}
       {showArtifactsButton && !appRailVisible ? (
         <ContextMenu>
           <ContextMenuTrigger asChild>

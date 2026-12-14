@@ -4,6 +4,7 @@ import {
   BookOpen,
   CalendarClock,
   Files,
+  GitFork,
   Layers,
   List,
   PanelLeftDashed,
@@ -245,6 +246,8 @@ export function AppRail({
         return t('auto.components.settings.PluginsSettingsSection.title', 'Plugins')
       case 'mobile':
         return t('auto.components.sidebar.SidebarNav.1b5c41caee', 'Orca Mobile')
+      case 'fork':
+        return t('auto.components.sidebar.SidebarNav.fork', 'Fork')
     }
   }
   const destinationIcon = (
@@ -267,6 +270,8 @@ export function AppRail({
         return <Blocks {...props} />
       case 'mobile':
         return <Smartphone {...props} />
+      case 'fork':
+        return <GitFork {...props} />
     }
   }
   const shownDestinationSet = new Set<AppRailDestinationId>(shownDestinations)
