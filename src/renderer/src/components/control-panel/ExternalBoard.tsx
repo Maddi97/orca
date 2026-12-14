@@ -56,6 +56,7 @@ function JiraBoard({
 }): React.JSX.Element {
   const t = useTranslate()
   const connected = useAppStore((s) => (s.jiraStatus.sites?.length ?? 0) > 0)
+  const credentialError = useAppStore((s) => s.jiraStatus.credentialError)
   const [draft, setDraft] = useState(jql)
   const [issues, setIssues] = useState<JiraIssue[]>([])
   const [loading, setLoading] = useState(false)
@@ -123,7 +124,9 @@ function JiraBoard({
           <RefreshCw className={loading ? 'animate-spin' : undefined} />
         </Button>
       </form>
-      {error ? <p className="text-xs text-destructive">{error}</p> : null}
+      {credentialError || error ? (
+        <p className="text-xs text-destructive">{credentialError ?? error}</p>
+      ) : null}
       <KanbanBoard
         className="min-h-64"
         columns={columns}

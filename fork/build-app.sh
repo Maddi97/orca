@@ -28,7 +28,11 @@ pnpm -C mobile install --frozen-lockfile
 # so the checkout stays clean and the daily sync keeps updating it.
 git checkout -- pnpm-lock.yaml mobile/pnpm-lock.yaml
 rm -rf dist
-pnpm build:mac
+# `pnpm build:mac`, with the packaging step swapped for fork/build-mac.mjs (no signing timestamps).
+pnpm run build:desktop
+pnpm run build:native
+pnpm run ensure:electron-runtime
+node fork/build-mac.mjs
 
 app="dist/mac-$(uname -m | sed 's/x86_64/x64/')/Orca.app"
 [[ "$(uname -m)" == "x86_64" ]] && app="dist/mac/Orca.app"
