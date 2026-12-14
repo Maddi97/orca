@@ -4705,6 +4705,15 @@
       }
     },
     "components": {
+      "fork": {
+        "ForkPage": {
+          "title": "Fork",
+          "close": "Close fork",
+          "intro": "This Orca is built from the Maddi97/orca fork. It follows each stable Orca release, with your own changes on top.",
+          "version": "Version",
+          "repository": "Repository"
+        }
+      },
       "railPage": {
         "closeSearch": "Close search"
       },
@@ -9074,7 +9083,8 @@
           "fee535205b": "Tasks",
           "d599269755": "Hide from sidebar",
           "artifacts": "Artifacts",
-          "skills": "Skills"
+          "skills": "Skills",
+          "fork": "Fork"
         },
         "SidebarRepositoryFilterSection": {
           "d3a9c4cea1": "Clear",
