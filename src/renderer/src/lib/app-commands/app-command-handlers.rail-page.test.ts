@@ -18,7 +18,7 @@ const OPEN_PAGE: Record<(typeof APP_RAIL_DESTINATION_IDS)[number], (s: AppState)
   skills: (s) => s.openSkillsPage(),
   mobile: (s) => s.openMobilePage(),
   plugins: (s) => s.openPluginsPage(),
-  fork: (s) => s.openForkPage()
+  controlPanel: (s) => s.openControlPanelPage()
 }
 
 const initial = useAppStore.getState()

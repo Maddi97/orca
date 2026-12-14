@@ -155,15 +155,17 @@ export function createUiViewActions(set: UISliceSet, get: UISliceGet): Partial<U
       set((state) => ({
         activeView: state.previousViewBeforePlugins
       })),
-    openForkPage: () =>
+    openControlPanelPage: () =>
       set((state) => ({
-        activeView: 'fork',
-        previousViewBeforeFork:
-          state.activeView === 'fork' ? state.previousViewBeforeFork : state.activeView
+        activeView: 'controlPanel',
+        previousViewBeforeControlPanel:
+          state.activeView === 'controlPanel'
+            ? state.previousViewBeforeControlPanel
+            : state.activeView
       })),
-    closeForkPage: () =>
+    closeControlPanelPage: () =>
       set((state) => ({
-        activeView: state.previousViewBeforeFork
+        activeView: state.previousViewBeforeControlPanel
       })),
     setNewWorkspaceDraft: (draft) => set({ newWorkspaceDraft: draft }),
     clearNewWorkspaceDraft: () => set({ newWorkspaceDraft: null })

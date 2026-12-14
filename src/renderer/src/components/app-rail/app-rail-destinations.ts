@@ -23,7 +23,7 @@ const DESTINATION_VISIBLE: Record<
   skills: shouldShowSkillsButton,
   plugins: shouldShowPluginsRailPage,
   mobile: shouldShowMobileButton,
-  fork: (settings) => settings?.showForkButton !== false
+  controlPanel: (settings) => settings?.showControlPanelButton !== false
 }
 
 // The settings Settings' "Show … button" switches write, so Customize persists through the same path.
@@ -35,7 +35,7 @@ const DESTINATION_SETTING: Record<
   | 'showSkillsButton'
   | 'showPluginsButton'
   | 'showMobileButton'
-  | 'showForkButton'
+  | 'showControlPanelButton'
 > = {
   tasks: 'showTasksButton',
   automations: 'showAutomationsButton',
@@ -43,7 +43,7 @@ const DESTINATION_SETTING: Record<
   skills: 'showSkillsButton',
   plugins: 'showPluginsButton',
   mobile: 'showMobileButton',
-  fork: 'showForkButton'
+  controlPanel: 'showControlPanelButton'
 }
 
 /** Show or hide a rail page. Like Settings' switch, hiding the current page leaves it open; only the button goes. */
@@ -58,7 +58,7 @@ const DESTINATION_OPEN: Record<AppRailDestinationId, (state: AppState) => void> 
   skills: (state) => state.openSkillsPage(),
   plugins: (state) => state.openPluginsPage(),
   mobile: (state) => state.openMobilePage(),
-  fork: (state) => state.openForkPage()
+  controlPanel: (state) => state.openControlPanelPage()
 }
 
 function isRailDestinationId(value: string): value is AppRailDestinationId {

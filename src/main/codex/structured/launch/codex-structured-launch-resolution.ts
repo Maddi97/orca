@@ -1,3 +1,4 @@
+import { withAgentBoardInstructions } from '../../../../shared/control-panel/agent-board-instructions'
 import { deliverHostMcpServers } from '../../../mcp-servers/session-host-mcp-delivery'
 import { codexPooledRunOf } from '../../app-server/shared-servers/codex-shared-server-kept-runs'
 import { pinProviderRelayFront } from '../../../provider-relay/provider-relay-front-pins'
@@ -176,8 +177,8 @@ export function codexStructuredLaunchPart(
       })
     }
     const linkedSkills = await basis.linkedSkills()
-    const developerInstructions = await basis.instructions(
-      linkedSkillsSection(linkedSkills.projects, [])
+    const developerInstructions = withAgentBoardInstructions(
+      await basis.instructions(linkedSkillsSection(linkedSkills.projects, []))
     )
     const codexHome = accountHome.path || environment?.CODEX_HOME || getSystemCodexHomePath()
     // Codex merges a same-named server from Orca into one of its own, so that one runs alone.

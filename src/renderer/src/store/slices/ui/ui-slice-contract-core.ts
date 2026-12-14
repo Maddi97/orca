@@ -143,7 +143,7 @@ export type UiViewHistory =
   | 'plugins'
   | 'artifacts'
   | 'mobile'
-  | 'fork'
+  | 'controlPanel'
 
 export type DiffNotesSendMenuOpenRequest = {
   worktreeId: string
@@ -192,7 +192,7 @@ export type UISliceCore = {
   previousViewBeforeSkills: Exclude<UiViewHistory, 'skills'>
   previousViewBeforeMobile: Exclude<UiViewHistory, 'mobile'>
   previousViewBeforePlugins: Exclude<UiViewHistory, 'plugins'>
-  previousViewBeforeFork: Exclude<UiViewHistory, 'fork'>
+  previousViewBeforeControlPanel: Exclude<UiViewHistory, 'controlPanel'>
   previousViewBeforeArtifacts: Exclude<UiViewHistory, 'artifacts'>
   setActiveView: (view: UISliceCore['activeView']) => void
   taskPageData: TaskPageData
@@ -253,8 +253,8 @@ export type UISliceCore = {
   closeMobilePage: () => void
   openPluginsPage: () => void
   closePluginsPage: () => void
-  openForkPage: () => void
-  closeForkPage: () => void
+  openControlPanelPage: () => void
+  closeControlPanelPage: () => void
   setNewWorkspaceDraft: (draft: NonNullable<UISliceCore['newWorkspaceDraft']>) => void
   clearNewWorkspaceDraft: () => void
   pendingRevealWorktree: PendingSidebarWorktreeReveal | null

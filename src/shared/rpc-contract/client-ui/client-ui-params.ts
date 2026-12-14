@@ -117,7 +117,7 @@ export const TopLevelViewSchema = lazyZodSchema(() =>
       'botTemplates',
       'artifacts',
       'mobile',
-      'fork'
+      'controlPanel'
     ])
     .transform((view) => (view === 'botTemplates' ? 'terminal' : view))
 )

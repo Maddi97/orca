@@ -1,4 +1,46 @@
 {
+  "controlPanel": {
+    "agentBoard": {
+      "doneHint": "Pull request merged",
+      "done": "Done",
+      "humanHint": "An agent needs your answer - click to open its chat",
+      "human": "Human",
+      "inProgressHint": "Agents are working on it",
+      "inProgress": "In progress",
+      "needsAnswer": "Waiting for your answer",
+      "openFailed": "This workspace could not be opened.",
+      "stagingHint": "Open pull requests; drafts say \"Draft:\"",
+      "staging": "Staging",
+      "title": "Agent board",
+      "todoHint": "Open tickets no agent has picked up",
+      "todo": "To do",
+      "working": "Agent working"
+    },
+    "board": {
+      "githubProject": "GitHub Project",
+      "jira": "Jira",
+      "none": "Hidden"
+    },
+    "close": "Close control panel",
+    "emptyColumn": "Nothing here",
+    "jira": {
+      "empty": "No Jira issues match.",
+      "jqlPlaceholder": "JQL, e.g. project = ABC AND sprint in openSprints() - empty shows yours",
+      "notConnected": "Connect Jira in Tasks to show its board here."
+    },
+    "refresh": "Refresh",
+    "sourceErrors": "Some sources could not be read: {{errors}}",
+    "sources": {
+      "button": "Sources ({{count}})",
+      "githubProject": "GitHub Projects",
+      "githubRepo": "GitHub issues (assigned to you)",
+      "jira": "Jira (assigned to you)",
+      "linear": "Linear (assigned to you)",
+      "none": "Connect Jira, Linear or GitHub in Tasks to pick ticket sources."
+    },
+    "teamBoard": "Team board",
+    "title": "Control Panel"
+  },
   "queueBatch": {
     "changed": "The queue changed. Check the latest messages and try again.",
     "stopping": "Wait for the agent to stop before sending the queue.",
@@ -4705,15 +4747,6 @@
       }
     },
     "components": {
-      "fork": {
-        "ForkPage": {
-          "title": "Fork",
-          "close": "Close fork",
-          "intro": "This Orca is built from the Maddi97/orca fork. It follows each stable Orca release, with your own changes on top.",
-          "version": "Version",
-          "repository": "Repository"
-        }
-      },
       "railPage": {
         "closeSearch": "Close search"
       },
@@ -9084,7 +9117,7 @@
           "d599269755": "Hide from sidebar",
           "artifacts": "Artifacts",
           "skills": "Skills",
-          "fork": "Fork"
+          "controlPanel": "Control Panel"
         },
         "SidebarRepositoryFilterSection": {
           "d3a9c4cea1": "Clear",

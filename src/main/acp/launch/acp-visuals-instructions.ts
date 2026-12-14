@@ -10,6 +10,7 @@ import {
   type NativeChatVisualsLaunch
 } from '../../native-chat/conversation-files/native-chat-visuals-delivery'
 import type { AcpLaunchSpec } from './acp-launch-contract'
+import { AGENT_BOARD_INSTRUCTIONS } from '../../../shared/control-panel/agent-board-instructions'
 import { acpLaunchInstructions, type AcpInstructionsLaunch } from './acp-instructions'
 
 /** Whether a launch may prepare inline visuals; guards read-only/tool-free in depth beside composition. */
@@ -123,14 +124,19 @@ export async function acpInstructionsWithVisuals(
   input: Parameters<typeof acpLaunchInstructions>[2],
   unloadedVisuals: NativeChatVisualsLaunch | null
 ): Promise<{ launch: AcpInstructionsLaunch | null; visuals: boolean }> {
-  if (unloadedVisuals && visualsByInstructions(spec)) {
-    const section = nativeChatVisualsSection(
-      unloadedVisuals.skill,
-      spec.sharedServer ? unloadedVisuals.folder : undefined
-    )
-    const resumeSessionMeta = spec.sharedServer
-      ? spec.instructions?.resumeVisualsMeta?.(unloadedVisuals.folder)
-      : undefined
+  if (visualsByInstructions(spec)) {
+    const visuals = unloadedVisuals
+      ? nativeChatVisualsSection(
+          unloadedVisuals.skill,
+          spec.sharedServer ? unloadedVisuals.folder : undefined
+        )
+      : null
+    // Fork: the agent board section rides with visuals, so an agent that refuses it still starts.
+    const section = [visuals, AGENT_BOARD_INSTRUCTIONS].filter(Boolean).join('\n\n')
+    const resumeSessionMeta =
+      unloadedVisuals && spec.sharedServer
+        ? spec.instructions?.resumeVisualsMeta?.(unloadedVisuals.folder)
+        : undefined
     try {
       const launch = await acpLaunchInstructions(spec, deps.dataDirectory, {
         ...input,
@@ -153,10 +159,10 @@ export async function acpInstructionsWithVisuals(
             ...(resumeSessionMeta ? { resumeSessionMeta } : {})
           }
         : null
-      return { launch: withMeta, visuals: true }
+      return { launch: withMeta, visuals: visuals !== null }
     } catch (error) {
       deps.logger?.warn(
-        `${spec.agent} cannot take the visuals instructions; the chat has no visuals`,
+        `${spec.agent} cannot take the visuals or agent board instructions; the chat has neither`,
         {
           scope: 'nativeChatVisuals.acp',
           sessionId: input.sessionId,

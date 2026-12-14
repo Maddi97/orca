@@ -1,5 +1,13 @@
 import React from 'react'
-import { BookOpen, CalendarClock, EyeOff, Files, GitFork, Search, Smartphone } from 'lucide-react'
+import {
+  BookOpen,
+  CalendarClock,
+  EyeOff,
+  Files,
+  LayoutDashboard,
+  Search,
+  Smartphone
+} from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '@/store/index'
 import { cn } from '@/lib/class-names'
@@ -70,7 +78,7 @@ const SidebarNav = React.memo(function SidebarNav() {
   const openMobilePage = appStoreActions.openMobilePage
   const openArtifactsPage = appStoreActions.openArtifactsPage
   const openSkillsPage = appStoreActions.openSkillsPage
-  const openForkPage = appStoreActions.openForkPage
+  const openControlPanelPage = appStoreActions.openControlPanelPage
   const openModal = appStoreActions.openModal
   const updateSettings = appStoreActions.updateSettings
   const activeView = useAppStore((s) => s.activeView)
@@ -85,8 +93,8 @@ const SidebarNav = React.memo(function SidebarNav() {
   const mobileActive = activeView === 'mobile'
   const artifactsActive = activeView === 'artifacts'
   const skillsActive = activeView === 'skills'
-  const forkActive = activeView === 'fork'
-  const showForkButton = useAppStore((s) => s.settings?.showForkButton !== false)
+  const controlPanelActive = activeView === 'controlPanel'
+  const showControlPanelButton = useAppStore((s) => s.settings?.showControlPanelButton !== false)
   // The badge's paired-device lookup runs only while the list shows the Mobile row.
   const mobileOnboardingBadge = useMobileSidebarOnboardingBadge(showMobileButton && !appRailVisible)
   const hideAutomationsButton = React.useCallback(() => {
@@ -146,23 +154,28 @@ const SidebarNav = React.memo(function SidebarNav() {
           <LazySidebarTaskNavButton />
         </React.Suspense>
       )}
-      {showForkButton && !appRailVisible ? (
+      {showControlPanelButton && !appRailVisible ? (
         <button
           type="button"
-          onClick={openForkPage}
-          aria-current={forkActive ? 'page' : undefined}
+          onClick={openControlPanelPage}
+          aria-current={controlPanelActive ? 'page' : undefined}
           className={cn(
             'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] font-medium tracking-tight transition-colors',
-            forkActive
+            controlPanelActive
               ? 'bg-worktree-sidebar-accent text-worktree-sidebar-accent-foreground'
               : 'text-worktree-sidebar-foreground/60 hover:bg-worktree-sidebar-foreground/8'
           )}
         >
-          <GitFork
-            className={cn('size-4 shrink-0', !forkActive && SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME)}
-            strokeWidth={forkActive ? 2.25 : 1.75}
+          <LayoutDashboard
+            className={cn(
+              'size-4 shrink-0',
+              !controlPanelActive && SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME
+            )}
+            strokeWidth={controlPanelActive ? 2.25 : 1.75}
           />
-          <span className="flex-1">{t('auto.components.sidebar.SidebarNav.fork', 'Fork')}</span>
+          <span className="flex-1">
+            {t('auto.components.sidebar.SidebarNav.controlPanel', 'Control Panel')}
+          </span>
         </button>
       ) : null}
       {showArtifactsButton && !appRailVisible ? (
