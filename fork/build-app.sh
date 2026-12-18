@@ -32,6 +32,10 @@ rm -rf dist
 pnpm run build:desktop
 pnpm run build:native
 pnpm run ensure:electron-runtime
+# The server Orca installs on SSH hosts comes from upstream's release template; without it the
+# app says "this Orca build doesn't include the server". Packaging fails if it is missing.
+"$REPO/fork/fetch-orcad-template.sh"
+export ORCA_REQUIRE_ORCAD_TEMPLATE=1
 # Packaging has timing-sensitive verification steps (node compile cache, Rosetta launches of the
 # x64 slice) that occasionally time out on a busy machine; a retry clears them.
 for attempt in 1 2 3; do
@@ -45,5 +49,6 @@ app="dist/mac-$(uname -m | sed 's/x86_64/x64/')/Orca.app"
 [[ "$(uname -m)" == "x86_64" ]] && app="dist/mac/Orca.app"
 codesign --verify --deep --strict "$app"
 [[ "$(codesign -dvv "$app" 2>&1)" == *"Authority=$CSC_NAME"* ]] || { echo "app is not signed with $CSC_NAME" >&2; exit 1; }
+[[ -f "$app/Contents/Resources/orcad-template/orcad-template.json" ]] || { echo "app has no orcad-template, remote hosts would not work" >&2; exit 1; }
 "$REPO/fork/smoke-launch-app.sh" "$app"
 echo "built $(defaults read "$PWD/$app/Contents/Info" CFBundleShortVersionString) at $app"
