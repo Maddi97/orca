@@ -1,4 +1,86 @@
 {
+  "controlPanel": {
+    "agentBoard": {
+      "doneHint": "Pull request merged",
+      "done": "Done",
+      "humanHint": "An agent needs your answer - click to open its chat",
+      "human": "Human",
+      "inProgressHint": "Agents are working on it",
+      "inProgress": "In progress",
+      "needsAnswer": "Waiting for your answer",
+      "openFailed": "This workspace could not be opened.",
+      "stagingHint": "Open pull requests; drafts say \"Draft:\"",
+      "staging": "Staging",
+      "title": "Agent board",
+      "todoHint": "Open tickets no agent has picked up",
+      "todo": "To do",
+      "working": "Agent working"
+    },
+    "board": {
+      "githubProject": "GitHub Project",
+      "jira": "Jira",
+      "add": "Add board",
+      "createGitHub": "Create in GitHub",
+      "createLinear": "Create in Linear",
+      "linear": "Linear",
+      "options": "Board options",
+      "remove": "Remove board"
+    },
+    "close": "Close control panel",
+    "emptyColumn": "Nothing here",
+    "jira": {
+      "empty": "No Jira issues match.",
+      "jqlPlaceholder": "JQL, e.g. project = ABC AND sprint in openSprints() - empty shows yours",
+      "notConnected": "Connect Jira in Tasks to show its board here."
+    },
+    "refresh": "Refresh",
+    "sourceErrors": "Some sources could not be read: {{errors}}",
+    "sources": {
+      "button": "Sources ({{count}})",
+      "githubProject": "GitHub Projects",
+      "githubRepo": "GitHub issues (assigned to you)",
+      "jira": "Jira (assigned to you)",
+      "linear": "Linear (assigned to you)",
+      "none": "Connect Jira, Linear or GitHub in Tasks to pick ticket sources."
+    },
+    "title": "Control Panel",
+    "linear": {
+      "assigned": "Assigned to me",
+      "connect": "Connect Linear in Tasks to show a board here.",
+      "empty": "No Linear issues match.",
+      "error": "Some Linear issues could not be loaded.",
+      "limited": "Showing the first 100 issues.",
+      "loading": "Loading Linear issues…",
+      "project": "Linear project",
+      "workspace": "Linear workspace"
+    },
+    "openPullRequest": "Open PR #{{number}}",
+    "review": {
+      "approved": "Approved",
+      "ciFailed": "CI failed",
+      "openComments": "Unresolved review comments"
+    },
+    "startFailed": "Could not prepare this ticket. Check its source and try again.",
+    "startTicket": "Start work",
+    "ticket": {
+      "create": "Create ticket",
+      "description": "Rough description",
+      "draft": "Ticket draft",
+      "fast": "Fast track",
+      "generate": "Generate draft",
+      "kind": "Ticket type",
+      "long": "Long track",
+      "openWorkspace": "Set up interview workspace",
+      "paste": "Paste your description",
+      "pickKind": "Choose a type",
+      "publish": "Create in Jira",
+      "selectHost": "Select a workspace on ndx-orca to use its NDX skills and Jira login.",
+      "summary": "Summary",
+      "title": "Create an NDX ticket",
+      "unavailable": "Ticket creation is unavailable in this client.",
+      "working": "Working…"
+    }
+  },
   "queueBatch": {
     "changed": "The queue changed. Check the latest messages and try again.",
     "stopping": "Wait for the agent to stop before sending the queue.",
@@ -9268,7 +9350,8 @@
           "fee535205b": "Tasks",
           "d599269755": "Hide from sidebar",
           "artifacts": "Artifacts",
-          "skills": "Skills"
+          "skills": "Skills",
+          "controlPanel": "Control Panel"
         },
         "SidebarRepositoryFilterSection": {
           "d3a9c4cea1": "Clear",

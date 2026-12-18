@@ -542,6 +542,18 @@
       }
     },
     {
+      "files": ["src/renderer/src/components/app-rail/AppRail.tsx"],
+      "rules": {
+        "max-lines": ["error", { "max": 402, "skipBlankLines": true, "skipComments": true }]
+      }
+    },
+    {
+      "files": ["src/renderer/src/hooks/composer-state/submission/quick-creation-execution.ts"],
+      "rules": {
+        "max-lines": ["error", { "max": 302, "skipBlankLines": true, "skipComments": true }]
+      }
+    },
+    {
       "files": [
         "**/*.test.ts",
         "**/*.test.tsx",

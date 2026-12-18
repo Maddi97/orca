@@ -14,7 +14,13 @@ import { textInputOwnsComposition } from '../../../../../shared/keybindings/text
 import { useAppStore } from '@/store'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 
-export function ProjectViewToolbar({ tableState }: { tableState: ProjectViewTableState }) {
+export function ProjectViewToolbar({
+  tableState,
+  showCreateAction
+}: {
+  tableState: ProjectViewTableState
+  showCreateAction?: boolean
+}) {
   const t = useTranslate()
   const {
     activeProject,
@@ -117,6 +123,15 @@ export function ProjectViewToolbar({ tableState }: { tableState: ProjectViewTabl
               )}
             >
               <ExternalLink className="size-3.5" />
+            </Button>
+          ) : null}
+          {showCreateAction && selectedViewUrl ? (
+            <Button
+              variant="outline"
+              size="toolbar"
+              onClick={(event) => openAppHttpLink(selectedViewUrl, { event })}
+            >
+              {t('controlPanel.board.createGitHub', 'Create in GitHub')}
             </Button>
           ) : null}
           <Button

@@ -23,6 +23,8 @@ export type ComposerModalData = {
   }
   directSetup?: DirectWorkItemSetupRequest
   prefilledName?: string
+  prefilledNote?: string
+  autoSubmitLinkedTicketPrompt?: boolean
   initialRepoId?: string
   initialEphemeralVmRecipeId?: string
   initialProjectGroupId?: string
@@ -58,7 +60,7 @@ export function hasComposerModalUnsavedDraft(
 ): boolean {
   return (
     cardProps.name.trim() !== (modalData.prefilledName ?? '').trim() ||
-    cardProps.note.trim() !== (modalData.recovery?.note ?? '').trim() ||
+    cardProps.note.trim() !== (modalData.recovery?.note ?? modalData.prefilledNote ?? '').trim() ||
     Boolean(cardProps.branchNameOverride?.trim()) ||
     (cardProps.linkedWorkItem?.url ?? null) !== (modalData.linkedWorkItem?.url ?? null) ||
     cardProps.smartNameSelection !== null ||

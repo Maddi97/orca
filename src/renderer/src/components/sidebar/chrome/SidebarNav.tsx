@@ -1,5 +1,13 @@
 import React from 'react'
-import { BookOpen, CalendarClock, EyeOff, Files, Search, Smartphone } from 'lucide-react'
+import {
+  BookOpen,
+  CalendarClock,
+  EyeOff,
+  Files,
+  LayoutDashboard,
+  Search,
+  Smartphone
+} from 'lucide-react'
 import { useAppStore } from '@/store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { cn } from '@/lib/class-names'
@@ -83,6 +91,7 @@ const SidebarNav = React.memo(function SidebarNav({
   const openMobilePage = appStoreActions.openMobilePage
   const openArtifactsPage = appStoreActions.openArtifactsPage
   const openSkillsPage = appStoreActions.openSkillsPage
+  const openControlPanelPage = appStoreActions.openControlPanelPage
   const openModal = appStoreActions.openModal
   const updateSettings = appStoreActions.updateSettings
   const activeView = useAppStoreKey('activeView')
@@ -107,6 +116,11 @@ const SidebarNav = React.memo(function SidebarNav({
   const mobileActive = activeView === 'mobile'
   const artifactsActive = activeView === 'artifacts'
   const skillsActive = activeView === 'skills'
+  const controlPanelActive = activeView === 'controlPanel'
+  const showControlPanelButton = useAppStoreKey(
+    'settings',
+    (settings) => settings?.showControlPanelButton !== false
+  )
   // The badge's paired-device lookup runs only while the list shows the Mobile row.
   const mobileOnboardingBadge = useMobileSidebarOnboardingBadge(
     !projectScoped && showMobileButton && !appRailVisible
@@ -180,6 +194,30 @@ const SidebarNav = React.memo(function SidebarNav({
               <LazySidebarTaskNavButton />
             </React.Suspense>
           )}
+          {showControlPanelButton && !appRailVisible ? (
+            <button
+              type="button"
+              onClick={openControlPanelPage}
+              aria-current={controlPanelActive ? 'page' : undefined}
+              className={cn(
+                'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] font-medium tracking-tight transition-colors',
+                controlPanelActive
+                  ? 'bg-worktree-sidebar-accent text-worktree-sidebar-accent-foreground'
+                  : 'text-worktree-sidebar-foreground/60 hover:bg-worktree-sidebar-foreground/8'
+              )}
+            >
+              <LayoutDashboard
+                className={cn(
+                  'size-4 shrink-0',
+                  !controlPanelActive && SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME
+                )}
+                strokeWidth={controlPanelActive ? 2.25 : 1.75}
+              />
+              <span className="flex-1">
+                {t('auto.components.sidebar.SidebarNav.controlPanel', 'Control Panel')}
+              </span>
+            </button>
+          ) : null}
           {showArtifactsButton && !appRailVisible ? (
             <ContextMenu>
               <ContextMenuTrigger asChild>

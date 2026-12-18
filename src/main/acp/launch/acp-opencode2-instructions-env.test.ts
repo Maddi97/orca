@@ -14,6 +14,7 @@ import {
 } from '../../runtime/agent-session/launch/structured-agent-launch-composition.test-support'
 import { acpLaunchSpecFor } from './acp-launch-registry'
 import { resolveAcpLaunchInvocation } from './acp-structured-launch-resolution'
+import { AGENT_BOARD_INSTRUCTIONS } from '../../../shared/control-panel/agent-board-instructions'
 
 const PREAMBLE =
   'You are ReproBot.\n\n## Tools\n- orca\n\n## SOUL.md\nBe direct.\n\n## Rules\n- Stay focused.'
@@ -144,7 +145,9 @@ describe('opencode2 ACP launch OPENCODE_CONFIG_DIR delivery', () => {
       const directEnv = resolveProviderChildEnv(launch, inheritedEnv)
       const configDir = directEnv.OPENCODE_CONFIG_DIR ?? ''
       expect(configDir.startsWith(join(dataDirectory, 'acp-instructions-folders'))).toBe(true)
-      expect(await readFile(join(configDir, 'AGENTS.md'), 'utf8')).toBe(`${PREAMBLE}\n`)
+      expect(await readFile(join(configDir, 'AGENTS.md'), 'utf8')).toBe(
+        `${PREAMBLE}\n\n${AGENT_BOARD_INSTRUCTIONS}\n`
+      )
 
       const relayed = providerRelaySpawnSpec(launch, FAKE_RELAY_CLIENT, '1.4.282', {
         inheritedEnv: Object.fromEntries(
@@ -175,7 +178,7 @@ describe('opencode2 ACP launch OPENCODE_CONFIG_DIR delivery', () => {
       const overlayDir = childEnv.OPENCODE_CONFIG_DIR ?? ''
       expect(overlayDir.startsWith(join(dataDirectory, 'acp-instructions-folders'))).toBe(true)
       expect(await readFile(join(overlayDir, 'AGENTS.md'), 'utf8')).toBe(
-        `User global instructions.\n\n${PREAMBLE}\n`
+        `User global instructions.\n\n${PREAMBLE}\n\n${AGENT_BOARD_INSTRUCTIONS}\n`
       )
       expect(await readFile(join(overlayDir, 'opencode.json'), 'utf8')).toBe('{"autoupdate":false}')
     } finally {
@@ -187,8 +190,16 @@ describe('opencode2 ACP launch OPENCODE_CONFIG_DIR delivery', () => {
       instructions: null,
       launchEnv: { OPENCODE_CONFIG_DIR: userConfigDir }
     })
-    const plainChildEnv = resolveProviderChildEnv(withoutInstructions, {})
-    expect(plainChildEnv.OPENCODE_CONFIG_DIR).toBe(userConfigDir)
+    try {
+      // Fork: every chat gets the agent board section, so a chat without its own still overlays.
+      const plainDir = resolveProviderChildEnv(withoutInstructions, {}).OPENCODE_CONFIG_DIR ?? ''
+      expect(plainDir.startsWith(join(dataDirectory, 'acp-instructions-folders'))).toBe(true)
+      expect(await readFile(join(plainDir, 'AGENTS.md'), 'utf8')).toBe(
+        `User global instructions.\n\n${AGENT_BOARD_INSTRUCTIONS}\n`
+      )
+    } finally {
+      await withoutInstructions.release?.()
+    }
   })
 
   it('still strips an inherited terminal-hook OPENCODE_CONFIG_DIR when a launch has no standing instructions', async () => {
@@ -202,8 +213,14 @@ describe('opencode2 ACP launch OPENCODE_CONFIG_DIR delivery', () => {
       instructions: null,
       inheritedEnv
     })
-    const childEnv = resolveProviderChildEnv(launch, inheritedEnv)
-    expect(childEnv.OPENCODE_CONFIG_DIR).toBeUndefined()
+    try {
+      // Fork: the agent board section gives every chat Orca's own folder, never the leaked one.
+      const configDir = resolveProviderChildEnv(launch, inheritedEnv).OPENCODE_CONFIG_DIR ?? ''
+      expect(configDir).not.toBe(leakedHookOverlay)
+      expect(configDir.startsWith(join(dataDirectory, 'acp-instructions-folders'))).toBe(true)
+    } finally {
+      await launch.release?.()
+    }
   })
 
   it('keeps keys set by spec.env in resolveAcpLaunchInvocation even when scrubEnvironment marked them for deletion', async () => {

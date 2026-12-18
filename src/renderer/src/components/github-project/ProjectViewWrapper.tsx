@@ -26,12 +26,14 @@ import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import { appStoreActions } from '@/store/actions'
 
 type Props = {
+  showCreateAction?: boolean
   selectedRepoIds: ReadonlySet<string>
   /** Row-less source host (shared with Linear and Jira): the board, picker and unmatched rows read from it. */
   sourceHostId: ExecutionHostId
 }
 
 export default function ProjectViewWrapper({
+  showCreateAction,
   selectedRepoIds,
   sourceHostId
 }: Props): React.JSX.Element {
@@ -56,7 +58,7 @@ export default function ProjectViewWrapper({
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-      <ProjectViewToolbar tableState={tableState} />
+      <ProjectViewToolbar tableState={tableState} showCreateAction={showCreateAction} />
       {tableState.activeProject ? (
         <ProjectViewTabStrip
           views={tableState.views}

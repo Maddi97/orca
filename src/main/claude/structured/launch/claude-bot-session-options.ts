@@ -1,3 +1,4 @@
+import { withAgentBoardInstructions } from '../../../../shared/control-panel/agent-board-instructions'
 import type { Options as ClaudeAgentSdkOptions } from '@anthropic-ai/claude-agent-sdk'
 import { claudeLaunchServers } from '../../../bots/bot-tools-claude'
 import { botToolsOffInstruction } from '../../../bots/bot-launch-tools'
@@ -34,11 +35,16 @@ export async function claudeBotSessionOptions(
   const toolsOff = tools.servers.length > 0 && refused.mcpConfig
   // Only a bot's own tools are announced off; the host list's go quietly (its settings page says why).
   const ownOff = toolsOff && tools.servers.length > tools.hostNames.size
-  const instructions = ownOff
-    ? [own, botToolsOffInstruction("your organization's Claude Code managed settings refuse them")]
-        .filter(Boolean)
-        .join('\n\n')
-    : own
+  const instructions = withAgentBoardInstructions(
+    ownOff
+      ? [
+          own,
+          botToolsOffInstruction("your organization's Claude Code managed settings refuse them")
+        ]
+          .filter(Boolean)
+          .join('\n\n')
+      : own
+  )
   return {
     ...(instructions
       ? { systemPrompt: { type: 'preset', preset: 'claude_code', append: instructions } }

@@ -142,9 +142,7 @@ function QuickTabBody({
     selectAddedProjectGroup
   } = useComposerState({
     initialName: modalData.prefilledName ?? '',
-    // Quick create ignores legacy prompt-prefill payloads.
-    initialPrompt: '',
-    initialNote: modalData.recovery?.note,
+    initialNote: modalData.recovery?.note ?? modalData.prefilledNote,
     initialLinkedWorkItem: modalData.linkedWorkItem ?? null,
     initialGitHubWorkItem: modalData.initialGitHubWorkItem ?? null,
     initialTaskSourceContext: modalData.taskSourceContext ?? null,
@@ -237,6 +235,7 @@ function QuickTabBody({
       return
     }
     await submitQuick(quickAgent, {
+      autoSubmitLinkedTicketPrompt: quickAgent !== null && modalData.autoSubmitLinkedTicketPrompt,
       // Blank Terminal is the setup-only create: no agent, and no extra shell beside setup.
       setupOnly: quickAgent === null,
       launchChoice: launchSelection.choice,

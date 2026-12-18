@@ -184,6 +184,18 @@ export function createUiViewActions(set: UISliceSet, get: UISliceGet): Partial<U
       set((state) => ({
         activeView: state.previousViewBeforePlugins
       })),
+    openControlPanelPage: () =>
+      set((state) => ({
+        activeView: 'controlPanel',
+        previousViewBeforeControlPanel:
+          state.activeView === 'controlPanel'
+            ? state.previousViewBeforeControlPanel
+            : state.activeView
+      })),
+    closeControlPanelPage: () =>
+      set((state) => ({
+        activeView: state.previousViewBeforeControlPanel
+      })),
     setNewWorkspaceDraft: (draft) => set({ newWorkspaceDraft: draft }),
     clearNewWorkspaceDraft: () => set({ newWorkspaceDraft: null })
   }

@@ -10,6 +10,12 @@ export const JIRA_IPC_CHANNELS = [
   'jira:readStatus',
   'jira:testConnection',
   'jira:searchIssues',
+  'jira:workspaceAcliSearch',
+  'jira:draftNdxTicket',
+  'jira:publishNdxTicket',
+  'jira:workspaceAcliSearch',
+  'jira:draftNdxTicket',
+  'jira:publishNdxTicket',
   'jira:cancelSearchIssues',
   'jira:listIssues',
   'jira:getIssue',
@@ -47,6 +53,19 @@ export function registerLazyJiraHandlers(
       const [{ registerJiraHandlers }, { registerJiraIssueSummaryGenerationHandlers }] =
         await Promise.all([import('./register-handlers'), import('./issue-summary-generation')])
       registerJiraHandlers(ipc)
+      ipc.handle('jira:draftNdxTicket', async (_event, input: unknown) =>
+        (await import('../../jira/ndx-ticket')).draftNdxTicket(input)
+      )
+      ipc.handle('jira:publishNdxTicket', async (_event, input: unknown) =>
+        (await import('../../jira/ndx-ticket')).publishNdxTicket(input)
+      )
+      ipc.handle(
+        'jira:workspaceAcliSearch',
+        async (_event, args: { hostId: string; jql: string }) => {
+          const { searchWorkspaceJira } = await import('../../jira/workspace-acli')
+          return searchWorkspaceJira(args?.hostId, args?.jql)
+        }
+      )
       registerJiraIssueSummaryGenerationHandlers(store, commitMessageAgentEnv, ipc)
     }
   )
