@@ -32,7 +32,14 @@ rm -rf dist
 pnpm run build:desktop
 pnpm run build:native
 pnpm run ensure:electron-runtime
-node fork/build-mac.mjs
+# Packaging has timing-sensitive verification steps (node compile cache, Rosetta launches of the
+# x64 slice) that occasionally time out on a busy machine; a retry clears them.
+for attempt in 1 2 3; do
+  node fork/build-mac.mjs && break
+  [[ "$attempt" == 3 ]] && { echo "packaging failed 3 times" >&2; exit 1; }
+  echo "packaging attempt $attempt failed; retrying" >&2
+  rm -rf dist
+done
 
 app="dist/mac-$(uname -m | sed 's/x86_64/x64/')/Orca.app"
 [[ "$(uname -m)" == "x86_64" ]] && app="dist/mac/Orca.app"
