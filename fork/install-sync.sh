@@ -10,6 +10,7 @@ PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
 
 mkdir -p "$(dirname "$BIN")" "$(dirname "$PLIST")"
 install -m 755 "$(dirname "$0")/sync-upstream-release.sh" "$BIN"
+install -m 755 "$(dirname "$0")/create-fix-workspace.sh" "$(dirname "$BIN")/create-fix-workspace.sh"
 
 cat >"$PLIST" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
