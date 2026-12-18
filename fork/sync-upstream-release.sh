@@ -18,16 +18,38 @@ LOG_DIR="$HOME/Library/Logs/orca-fork-sync"
 mkdir -p "$LOG_DIR"
 [[ -n "${ORCA_FORK_SYNC_STDOUT:-}" ]] || exec >>"$LOG_DIR/sync.log" 2>&1
 
+notified=""
 notify() {
+  notified=1
   /usr/bin/osascript -e "display notification \"$1\" with title \"Orca fork sync\"" || true
 }
+# Any failure that did not already notify (network, git, disk) must still reach the user.
+trap 'rc=$?; if [[ $rc -ne 0 && -z "$notified" ]]; then notify "Sync failed (exit $rc) - see $LOG_DIR/sync.log"; fi' EXIT
 stable_tags() { grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$'; }
+# Fetches over the network fail transiently ("Connection reset", "bad pack header"): retry with backoff.
+retry() {
+  local attempt
+  for attempt in 1 2 3 4; do
+    "$@" && return 0
+    echo "attempt $attempt failed: $*"
+    sleep $((attempt * ${ORCA_FORK_RETRY_SECONDS:-20}))
+  done
+  return 1
+}
 
 echo "=== $(date -u +%FT%TZ) sync $BRANCH"
 cd "$REPO"
 
-git fetch --quiet origin "$BRANCH"
-git fetch --quiet --tags upstream
+retry git fetch --quiet origin "$BRANCH"
+retry git -c http.version=HTTP/1.1 fetch --quiet --tags upstream
+
+# Commits that only exist locally would be left behind by the rebase below.
+if git rev-parse --verify --quiet "refs/heads/$BRANCH" >/dev/null &&
+  [[ -n "$(git rev-list "origin/$BRANCH..refs/heads/$BRANCH")" ]]; then
+  echo "local $BRANCH has unpushed commits"
+  notify "Sync paused: local $BRANCH has unpushed commits. Push them, then it continues tomorrow."
+  exit 1
+fi
 
 latest="$(git tag -l 'v[0-9]*' --sort=-v:refname | stable_tags | head -1)"
 # The release our commits currently sit on: newest stable tag in the branch's history.
@@ -41,14 +63,18 @@ fi
 
 tmp="$(mktemp -d)/orca-sync"
 cleanup() { git -C "$REPO" worktree remove --force "$tmp" 2>/dev/null || true; }
-trap cleanup EXIT
+trap 'rc=$?; cleanup; if [[ $rc -ne 0 && -z "$notified" ]]; then notify "Sync failed (exit $rc) - see $LOG_DIR/sync.log"; fi' EXIT
 git worktree add --quiet --detach "$tmp" "origin/$BRANCH"
 old="$(git rev-parse "origin/$BRANCH")"
 
 if ! git -C "$tmp" rebase --quiet --onto "$latest" "$base"; then
+  conflicts="$(git -C "$tmp" diff --name-only --diff-filter=U | tr '\n' ' ')"
+  failed_commit="$(git -C "$tmp" log -1 --format=%s REBASE_HEAD 2>/dev/null || true)"
   git -C "$tmp" rebase --abort || true
   echo "CONFLICT rebasing $BRANCH from $base onto $latest"
-  notify "Conflict moving $BRANCH from $base to $latest - resolve manually (see $LOG_DIR/sync.log)"
+  echo "  commit: $failed_commit"
+  echo "  files:  $conflicts"
+  notify "Conflict moving $BRANCH to $latest in: ${conflicts:-unknown files}. Ask your agent to resolve it (see $LOG_DIR/sync.log)"
   exit 1
 fi
 
