@@ -45,4 +45,5 @@ app="dist/mac-$(uname -m | sed 's/x86_64/x64/')/Orca.app"
 [[ "$(uname -m)" == "x86_64" ]] && app="dist/mac/Orca.app"
 codesign --verify --deep --strict "$app"
 [[ "$(codesign -dvv "$app" 2>&1)" == *"Authority=$CSC_NAME"* ]] || { echo "app is not signed with $CSC_NAME" >&2; exit 1; }
+"$REPO/fork/smoke-launch-app.sh" "$app"
 echo "built $(defaults read "$PWD/$app/Contents/Info" CFBundleShortVersionString) at $app"
