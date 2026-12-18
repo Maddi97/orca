@@ -114,7 +114,14 @@ export function useAgentBoardWorkspaces(): BoardWorkspace[] {
       const prState = boardPrState(review?.state)
       const pr =
         review && prState
-          ? { number: review.number, state: prState, ...(review.url ? { url: review.url } : {}) }
+          ? {
+              number: review.number,
+              state: prState,
+              url: review.url,
+              approved: 'reviewDecision' in review && review.reviewDecision === 'APPROVED',
+              ciFailed: review.status === 'failure',
+              githubRepoId: review.provider === 'github' ? worktree.repoId : undefined
+            }
           : null
       const agent = agents.get(worktree.id)
       const ticketKeys = workspaceTicketKeys(worktree)

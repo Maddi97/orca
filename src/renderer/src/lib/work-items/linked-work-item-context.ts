@@ -183,7 +183,8 @@ export function resolveQuickCreateLinkedWorkItemPrompt(
       > & { linkedContext?: LinkedWorkItemContext })
     | null
     | undefined,
-  note: string
+  note: string,
+  autoSubmit = false
 ): { prompt: string; draftPrompt: string | null } {
   const trimmedNote = note.trim()
   const linearBlock = isLinearWorkItemReference(linkedWorkItem)
@@ -202,6 +203,12 @@ export function resolveQuickCreateLinkedWorkItemPrompt(
       ? [trimmedNote, linkedUrl].filter(Boolean).join('\n\n')
       : null
   const isLinearTypedOnly = linkedWorkItem?.number === 0 && Boolean(trimmedNote) && !draftPrompt
+  if (autoSubmit && linkedWorkItem && draftPrompt) {
+    return { prompt: draftPrompt, draftPrompt: null }
+  }
+  if (autoSubmit && !linkedWorkItem) {
+    return { prompt: trimmedNote, draftPrompt: null }
+  }
   return {
     prompt: isLinearTypedOnly ? trimmedNote : '',
     draftPrompt

@@ -7,6 +7,8 @@ export type KanbanColumn<T> = {
   hint?: string
   items: readonly T[]
   accentClassName?: string
+  onDragOver?: React.DragEventHandler<HTMLElement>
+  onDrop?: React.DragEventHandler<HTMLElement>
 }
 
 /** A read-only Kanban: fixed-width lanes side by side, each scrolling its own cards. */
@@ -28,6 +30,8 @@ export function KanbanBoard<T>({
       {columns.map((column) => (
         <section
           key={column.id}
+          onDragOver={column.onDragOver}
+          onDrop={column.onDrop}
           data-kanban-column={column.id}
           aria-label={column.title}
           className="flex max-h-full w-72 shrink-0 flex-col rounded-lg border border-border bg-muted/30"

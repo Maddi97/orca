@@ -35,7 +35,14 @@ export type BoardWorkspace = {
   hostId?: ExecutionHostId
   title: string
   ticketKeys: string[]
-  pr: { number: number; state: BoardPrState; url?: string } | null
+  pr: {
+    number: number
+    state: BoardPrState
+    url?: string
+    approved?: boolean
+    ciFailed?: boolean
+    githubRepoId?: string
+  } | null
   activity: 'working' | 'waiting' | 'idle'
   /** The agent waiting for the user; clicking a Human card opens it. */
   waitingPane: { tabId: string; paneKey: string } | null

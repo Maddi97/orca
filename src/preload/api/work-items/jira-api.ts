@@ -25,6 +25,18 @@ import type {
 } from '../../../shared/jira/jira-types'
 
 export type JiraApi = {
+  draftNdxTicket?: (input: {
+    hostId: string
+    kind: string
+    description: string
+  }) => Promise<{ summary: string; description: string; possibleDuplicates?: string }>
+  publishNdxTicket?: (input: {
+    hostId: string
+    kind: string
+    summary: string
+    description: string
+  }) => Promise<{ key: string; url: string }>
+  workspaceAcliSearch?: (args: { hostId: string; jql: string }) => Promise<JiraIssue[]>
   connect: (args: {
     siteUrl: string
     email: string

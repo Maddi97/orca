@@ -8,6 +8,7 @@ import { useAppStore } from '@/store/index'
 import type { JiraIssue } from '../../../../shared/jira/jira-types'
 import type { ControlPanelExternalBoard } from '../../../../shared/settings/fork-settings'
 import { KanbanBoard, KanbanCardButton, type KanbanColumn } from './KanbanBoard'
+import { jiraStartTicket, type TicketActions } from './ticket-start'
 
 const ProjectViewWrapper = lazyWithRetry(
   () => import('@/components/github-project/ProjectViewWrapper'),
@@ -48,14 +49,20 @@ export function groupJiraIssuesByStatus(issues: readonly JiraIssue[]): KanbanCol
 }
 
 function JiraBoard({
+  ticketActions,
   jql,
   onJqlChange
 }: {
+  ticketActions: TicketActions
   jql: string
   onJqlChange: (next: string) => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const connected = useAppStore((s) => (s.jiraStatus.sites?.length ?? 0) > 0)
+  const hostId = useAppStore((s) =>
+    s.activeWorktreeId ? s.getKnownWorktreeById(s.activeWorktreeId)?.hostId : undefined
+  )
+  const remote = hostId?.startsWith('ssh:') || hostId?.startsWith('runtime:')
+  const connected = useAppStore((s) => (s.jiraStatus.sites?.length ?? 0) > 0) || remote
   const credentialError = useAppStore((s) => s.jiraStatus.credentialError)
   const [draft, setDraft] = useState(jql)
   const [issues, setIssues] = useState<JiraIssue[]>([])
@@ -71,9 +78,14 @@ function JiraBoard({
     setLoading(true)
     setError(null)
     const state = useAppStore.getState()
-    const read = jql.trim()
-      ? state.searchJiraIssues(jql.trim(), 100, { siteId: 'all', force: nonce > 0 })
-      : state.listJiraIssues('assigned', 100, { siteId: 'all', force: nonce > 0 })
+    setIssues([])
+    const read =
+      remote && hostId
+        ? (window.api.jira.workspaceAcliSearch?.({ hostId, jql }) ??
+          Promise.reject(new Error('Workspace Jira is unavailable in this client.')))
+        : jql.trim()
+          ? state.searchJiraIssues(jql.trim(), 100, { siteId: 'all', force: nonce > 0 })
+          : state.listJiraIssues('assigned', 100, { siteId: 'all', force: nonce > 0 })
     read
       .then((next) => live && setIssues(next))
       .catch(
@@ -84,7 +96,7 @@ function JiraBoard({
     return () => {
       live = false
     }
-  }, [connected, jql, nonce])
+  }, [connected, hostId, jql, nonce, remote])
   const columns = useMemo(() => groupJiraIssuesByStatus(issues), [issues])
 
   if (!connected) {
@@ -124,8 +136,8 @@ function JiraBoard({
           <RefreshCw className={loading ? 'animate-spin' : undefined} />
         </Button>
       </form>
-      {credentialError || error ? (
-        <p className="text-xs text-destructive">{credentialError ?? error}</p>
+      {(!remote && credentialError) || error ? (
+        <p className="text-xs text-destructive">{error ?? credentialError}</p>
       ) : null}
       {columns.length > 0 ? (
         <KanbanBoard
@@ -134,19 +146,34 @@ function JiraBoard({
           getKey={(issue) => `${issue.siteId ?? ''}:${issue.key}`}
           emptyLabel={t('controlPanel.emptyColumn', 'Nothing here')}
           renderCard={(issue) => (
-            <KanbanCardButton
-              title={issue.url}
-              onClick={() => void window.api.shell.openUrl(issue.url)}
+            <div
+              draggable
+              onDragStart={(event) =>
+                ticketActions.beginDrag(event, jiraStartTicket(issue, hostId))
+              }
+              onDragEnd={ticketActions.endDrag}
             >
-              <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                <span className="font-mono">{issue.key}</span>
-                {issue.assignee ? (
-                  <span className="truncate">· {issue.assignee.displayName}</span>
-                ) : null}
-                <ExternalLink className="ml-auto size-3 shrink-0" aria-hidden />
-              </span>
-              <span className="line-clamp-2 font-medium">{issue.title}</span>
-            </KanbanCardButton>
+              <KanbanCardButton
+                title={issue.url}
+                onClick={() => void window.api.shell.openUrl(issue.url)}
+              >
+                <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                  <span className="font-mono">{issue.key}</span>
+                  {issue.assignee ? (
+                    <span className="truncate">· {issue.assignee.displayName}</span>
+                  ) : null}
+                  <ExternalLink className="ml-auto size-3 shrink-0" aria-hidden />
+                </span>
+                <span className="line-clamp-2 font-medium">{issue.title}</span>
+              </KanbanCardButton>
+              <Button
+                size="xs"
+                variant="ghost"
+                onClick={() => ticketActions.start(jiraStartTicket(issue, hostId))}
+              >
+                {t('controlPanel.startTicket', 'Start work')}
+              </Button>
+            </div>
           )}
         />
       ) : null}
@@ -165,7 +192,7 @@ function GitHubProjectBoard(): React.JSX.Element {
   return (
     <div className="flex h-[32rem] min-h-0 flex-col overflow-hidden rounded-lg border border-border">
       <Suspense fallback={null}>
-        <ProjectViewWrapper selectedRepoIds={repoIds} sourceHostId="local" />
+        <ProjectViewWrapper selectedRepoIds={repoIds} sourceHostId="local" showCreateAction />
       </Suspense>
     </div>
   )
@@ -173,16 +200,18 @@ function GitHubProjectBoard(): React.JSX.Element {
 
 /** The optional team board on top: Jira grouped by status, or a GitHub Project as in Tasks. */
 export function ExternalBoard({
+  ticketActions,
   board,
   jiraJql,
   onJiraJqlChange
 }: {
+  ticketActions: TicketActions
   board: ControlPanelExternalBoard
   jiraJql: string
   onJiraJqlChange: (next: string) => void
 }): React.JSX.Element | null {
   if (board === 'jira') {
-    return <JiraBoard jql={jiraJql} onJqlChange={onJiraJqlChange} />
+    return <JiraBoard ticketActions={ticketActions} jql={jiraJql} onJqlChange={onJiraJqlChange} />
   }
   if (board === 'github-project') {
     return <GitHubProjectBoard />

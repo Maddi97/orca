@@ -26,6 +26,10 @@ export const jiraApi = {
 
   testConnection: (args?: { siteId?: string }) => ipcRenderer.invoke('jira:testConnection', args),
 
+  draftNdxTicket: (input: unknown) => ipcRenderer.invoke('jira:draftNdxTicket', input),
+  publishNdxTicket: (input: unknown) => ipcRenderer.invoke('jira:publishNdxTicket', input),
+  workspaceAcliSearch: (args: { hostId: string; jql: string }) =>
+    ipcRenderer.invoke('jira:workspaceAcliSearch', args),
   searchIssues: (args: { jql: string; limit?: number; siteId?: string; requestId?: string }) =>
     ipcRenderer.invoke('jira:searchIssues', args),
   cancelSearchIssues: (args: { requestId: string }): Promise<void> =>

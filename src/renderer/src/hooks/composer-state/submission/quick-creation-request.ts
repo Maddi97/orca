@@ -64,6 +64,7 @@ export type QuickCreationRequestInput = {
 export type QuickSubmitOptions = {
   onLegacyPreparationFailure?: (error: unknown) => void
   setupOnly?: boolean
+  autoSubmitLinkedTicketPrompt?: boolean
   launchChoice?: AgentLaunchChoice
   launchInputs?: WorktreeCreationRequest['launchInputs']
   legacyLaunchInputs?: WorktreeCreationRequest['legacyLaunchInputs']

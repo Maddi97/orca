@@ -1,6 +1,6 @@
 import type { QuickCreationExecutionInput } from '../composer-model'
 
-import { resolveQuickCreateLinkedWorkItemPrompt } from '@/lib/work-items/linked-work-item-context'
+import { resolveQuickCreateLinkedWorkItemPrompt as resolveTicketPrompt } from '@/lib/work-items/linked-work-item-context'
 import { useCallback, useState } from 'react'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import type { WorktreeCreationRequest } from '@/lib/workspace/creation/pending-worktree-creation'
@@ -105,10 +105,11 @@ export function useQuickCreationExecution(input: QuickCreationExecutionInput) {
         trimmedNote
       } = prepared
 
-      const promptLinkedWorkItem = agent === null ? null : submitLinkedWorkItem
-
-      const { prompt: quickPrompt, draftPrompt: quickDraftPrompt } =
-        resolveQuickCreateLinkedWorkItemPrompt(promptLinkedWorkItem, trimmedNote)
+      const { prompt: quickPrompt, draftPrompt: quickDraftPrompt } = resolveTicketPrompt(
+        agent === null ? null : submitLinkedWorkItem,
+        trimmedNote,
+        agent !== null && options?.autoSubmitLinkedTicketPrompt
+      )
 
       const startupPolicySettlement = await settleComposerSubmit(
         persistSetupAgentStartupPolicy(),
@@ -145,7 +146,6 @@ export function useQuickCreationExecution(input: QuickCreationExecutionInput) {
       }
 
       const promptDelivery = quickDraftPrompt ? 'draft' : 'auto-submit'
-      // Why: the verdict is persisted on the request as data and re-entered once the worktree exists.
       const agentLaunchRoute = !agent
         ? 'terminal-tui'
         : (options?.launchChoice?.route ??
@@ -167,6 +167,7 @@ export function useQuickCreationExecution(input: QuickCreationExecutionInput) {
         agent,
         linkedWorkItem: submitLinkedWorkItem,
         note: trimmedNote,
+        autoSubmitLinkedTicketPrompt: agent !== null && options?.autoSubmitLinkedTicketPrompt,
         repoId,
         executionHostId: selectedRepoExecutionHostId,
         settings,
@@ -273,7 +274,6 @@ export function useQuickCreationExecution(input: QuickCreationExecutionInput) {
         runBackgroundWorktreeCreation(request)
       }
 
-      // The composer already closed at handoff; closing again could dismiss a newer modal.
       if (handoff?.isHandedOff()) {
         return
       }

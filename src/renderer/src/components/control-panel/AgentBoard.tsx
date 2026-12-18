@@ -17,6 +17,8 @@ import { KanbanBoard, KanbanCardButton, type KanbanColumn } from './KanbanBoard'
 import { ControlPanelSourcePicker } from './ControlPanelSourcePicker'
 import { useAgentBoardWorkspaces } from './use-agent-board-workspaces'
 import { useControlPanelTickets, type ControlPanelSource } from './use-control-panel-tickets'
+import type { TicketActions } from './ticket-start'
+import { StagingReviewBadges } from './StagingReviewBadges'
 
 const COLUMN_ACCENT: Record<AgentBoardColumnId, string> = {
   todo: 'bg-muted-foreground/50',
@@ -67,10 +69,12 @@ function TicketLabels({ tickets }: { tickets: readonly BoardTicket[] }): React.J
 }
 
 export function AgentBoard({
+  ticketActions,
   sources,
   selectedSources,
   onSelectedSourcesChange
 }: {
+  ticketActions: TicketActions
   sources: readonly ControlPanelSource[]
   selectedSources: readonly string[]
   onSelectedSourcesChange: (next: string[]) => void
@@ -108,6 +112,9 @@ export function AgentBoard({
     id,
     ...titles[id],
     items: board[id],
+    ...(id === 'in-progress'
+      ? { onDragOver: ticketActions.acceptDrop, onDrop: ticketActions.drop }
+      : {}),
     accentClassName: COLUMN_ACCENT[id]
   }))
   const openFailed = (): void => {
@@ -118,46 +125,79 @@ export function AgentBoard({
     if (card.kind === 'ticket') {
       const { ticket } = card
       return (
-        <KanbanCardButton
-          title={ticket.url}
-          onClick={() => void window.api.shell.openUrl(ticket.url)}
+        <div
+          draggable
+          onDragStart={(event) => ticketActions.beginDrag(event, { ticket })}
+          onDragEnd={ticketActions.endDrag}
         >
-          <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-            <span className="font-mono">{ticket.label}</span>
-            <span className="truncate">· {ticket.source}</span>
-            <ExternalLink className="ml-auto size-3 shrink-0" aria-hidden />
-          </span>
-          <span className="line-clamp-2 font-medium">{ticket.title}</span>
-        </KanbanCardButton>
+          <KanbanCardButton
+            title={ticket.url}
+            onClick={() => void window.api.shell.openUrl(ticket.url)}
+          >
+            <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+              <span className="font-mono">{ticket.label}</span>
+              <span className="truncate">· {ticket.source}</span>
+              <ExternalLink className="ml-auto size-3 shrink-0" aria-hidden />
+            </span>
+            <span className="line-clamp-2 font-medium">{ticket.title}</span>
+          </KanbanCardButton>
+          <Button size="xs" variant="ghost" onClick={() => ticketActions.start({ ticket })}>
+            {t('controlPanel.startTicket', 'Start work')}
+          </Button>
+        </div>
       )
     }
     const { workspace } = card
     return (
-      <KanbanCardButton
-        highlight={card.column === 'human'}
-        onClick={() => openWorkspaceCard(card, openFailed)}
-      >
-        <span className="line-clamp-2 font-medium">{card.title}</span>
-        <span className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
-          <TicketLabels tickets={card.tickets} />
-          {workspace.pr ? (
-            <span className="inline-flex items-center gap-0.5">
-              <GitPullRequest className="size-3" aria-hidden />#{workspace.pr.number}
+      <div>
+        <KanbanCardButton
+          highlight={card.column === 'human'}
+          onClick={() => openWorkspaceCard(card, openFailed)}
+        >
+          <span className="line-clamp-2 font-medium">{card.title}</span>
+          <span className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
+            <TicketLabels tickets={card.tickets} />
+            {workspace.pr ? (
+              <span className="inline-flex items-center gap-0.5">
+                <GitPullRequest className="size-3" aria-hidden />#{workspace.pr.number}
+              </span>
+            ) : null}
+            <span className="truncate">{workspace.title}</span>
+            {card.column === 'staging' && workspace.pr ? (
+              <StagingReviewBadges
+                key={`${workspace.pr.githubRepoId}:${workspace.pr.number}:${workspace.pr.url}`}
+                pr={workspace.pr}
+              />
+            ) : null}
+          </span>
+          {card.column === 'human' ? (
+            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-agent-question-text">
+              <MessageCircleQuestion className="size-3" aria-hidden />
+              {t('controlPanel.agentBoard.needsAnswer', 'Waiting for your answer')}
+            </span>
+          ) : workspace.activity === 'working' ? (
+            <span className="text-[11px] text-agent-working-text">
+              {t('controlPanel.agentBoard.working', 'Agent working')}
             </span>
           ) : null}
-          <span className="truncate">{workspace.title}</span>
-        </span>
-        {card.column === 'human' ? (
-          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-agent-question-text">
-            <MessageCircleQuestion className="size-3" aria-hidden />
-            {t('controlPanel.agentBoard.needsAnswer', 'Waiting for your answer')}
-          </span>
-        ) : workspace.activity === 'working' ? (
-          <span className="text-[11px] text-agent-working-text">
-            {t('controlPanel.agentBoard.working', 'Agent working')}
-          </span>
+        </KanbanCardButton>
+        {workspace.pr?.url ? (
+          <Button
+            variant="ghost"
+            size="xs"
+            onClick={() => {
+              if (workspace.pr?.url) {
+                void window.api.shell.openUrl(workspace.pr.url)
+              }
+            }}
+          >
+            <GitPullRequest aria-hidden />
+            {t('controlPanel.openPullRequest', 'Open PR #{{number}}', {
+              number: workspace.pr.number
+            })}
+          </Button>
         ) : null}
-      </KanbanCardButton>
+      </div>
     )
   }
 
